@@ -1,82 +1,79 @@
 # Antigravity Waitlist Hub
 
-Centralized waitlist & demo request management for indie projects. Built with Next.js, TailwindCSS, Supabase, and Resend.
+A production-ready, minimalist, and powerful waitlist management system for multiple indie projects. Centralize all your landing page signups into one beautiful dashboard.
 
-## Quick Start
+## 🚀 Features
 
-### 1. Set up Supabase
+- **Multi-Project Support**: Manage multiple waitlists from a single dashboard.
+- **Dynamic Quotas**: Set per-project rate limits (e.g., 3 signups/week for App A, 5/week for App B).
+- **Custom Email Templates**: Tailor confirmation emails for each project with HTML support.
+- **Instant Setup**: Direct API integration or simple JS snippets.
+- **Premium UI**: Modern, dark-themed admin dashboard with real-time stats.
+- **Non-Blocking**: Fast API responses with background email notifications.
 
-1. Create a free project at [supabase.com](https://supabase.com)
-2. Open the **SQL Editor** and run the contents of [`supabase/schema.sql`](./supabase/schema.sql)
+## 🛠 Tech Stack
 
-### 2. Set up Resend
+- **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
+- **Database**: [Supabase](https://supabase.com/) (PostgreSQL + Auth)
+- **Emails**: [Resend](https://resend.com/)
+- **Styling**: Tailwind CSS
+- **Deployment**: Vercel
 
-1. Create a free account at [resend.com](https://resend.com)
-2. Get your API key from the dashboard
+## 📦 Setup & Installation
 
-### 3. Configure environment
+### 1. Prerequisites
+- Node.js 18+
+- Supabase Account
+- Resend API Key
+
+### 2. Database Schema
+Run the SQL script found in `supabase/schema.sql` in your Supabase SQL Editor. 
+You also need a `project_settings` table:
+
+```sql
+CREATE TABLE project_settings (
+  project TEXT PRIMARY KEY,
+  email_from_name TEXT,
+  email_subject TEXT,
+  email_html TEXT,
+  is_rate_limit_enabled BOOLEAN DEFAULT TRUE,
+  rate_limit_max INTEGER DEFAULT 3,
+  rate_limit_days INTEGER DEFAULT 7,
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+```
+
+### 3. Environment Variables
+Create a `.env.local` file:
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+RESEND_API_KEY=your_resend_api_key
+ADMIN_PASSWORD=your_secure_admin_password
+```
+
+### 4. Running Locally
+```bash
+npm install
+npm run dev
+```
+
+## 🔌 API Usage
+
+To add a user to a waitlist:
 
 ```bash
-cp .env.example .env.local
+curl -X POST https://your-hub.com/api/waitlist \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@gmail.com",
+    "project": "my-cool-app",
+    "source": "landing-page"
+  }'
 ```
 
-Fill in your credentials:
+Refer to the **Setup Guide** in the Admin Dashboard for more details and code snippets.
 
-| Variable | Description |
-|---|---|
-| `SUPABASE_URL` | Your Supabase project URL |
-| `SUPABASE_KEY` | Supabase anon or service-role key |
-| `RESEND_API_KEY` | Resend API key |
-| `ADMIN_PASSWORD` | Password for admin dashboard |
-| `ADMIN_NOTIFICATION_EMAIL` | *(optional)* Email to receive admin notifications |
-
-### 4. Install & run
-
-```bash
-pnpm install
-pnpm dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-## Deploy to Vercel
-
-1. Push to GitHub
-2. Import in [vercel.com](https://vercel.com)
-3. Add environment variables in Vercel dashboard
-4. Deploy
-
-## Routes
-
-| Route | Description |
-|---|---|
-| `/` | Landing page with waitlist form |
-| `/admin/login` | Admin login |
-| `/admin` | Dashboard overview |
-| `/admin/entries` | All entries (filter, search, CSV export) |
-| `/admin/snippet` | Embeddable HTML/JS snippet |
-
-## API
-
-### `POST /api/waitlist`
-
-```json
-{
-  "email": "user@example.com",
-  "project": "ABC",
-  "source": "landing-page"
-}
-```
-
-**Responses:**
-- `200` — Success
-- `400` — Validation error
-- `429` — Rate limit (max 3 per email per 7 days)
-
-## Tech Stack
-
-- **Next.js 15** (App Router, TypeScript)
-- **TailwindCSS 4**
-- **Supabase** (PostgreSQL)
-- **Resend** (Transactional email)
-- **Vercel** (Hosting)
+## 📄 License
+MIT

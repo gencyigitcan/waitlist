@@ -182,9 +182,11 @@ export default function EmailTemplatesPage() {
                             </h2>
                         </div>
 
-                        {selectedProject === "__default__" && (
+                        {(selectedProject === "__default__" || selectedProject !== "__default__") && (
                             <div className="space-y-4 pt-2 pb-6 border-b border-neutral-800/50">
-                                <h3 className="text-sm font-semibold text-fuchsia-400">Global Settings / Rate Limiting</h3>
+                                <h3 className={`text-sm font-semibold ${selectedProject === "__default__" ? "text-fuchsia-400" : "text-violet-400"}`}>
+                                    {selectedProject === "__default__" ? "Global Settings / Rate Limiting" : "Project Quota / Rate Limiting"}
+                                </h3>
                                 
                                 <div className="flex items-center gap-3">
                                     <label className="relative inline-flex items-center cursor-pointer">
@@ -194,8 +196,10 @@ export default function EmailTemplatesPage() {
                                             checked={isRateLimitEnabled}
                                             onChange={(e) => setIsRateLimitEnabled(e.target.checked)}
                                         />
-                                        <div className="w-9 h-5 bg-neutral-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-fuchsia-600"></div>
-                                        <span className="ms-3 text-sm font-medium text-neutral-300">Enable Rate Limiting (Max requests per interval)</span>
+                                        <div className={`w-9 h-5 bg-neutral-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${selectedProject === "__default__" ? "peer-checked:bg-fuchsia-600" : "peer-checked:bg-violet-600"}`}></div>
+                                        <span className="ms-3 text-sm font-medium text-neutral-300">
+                                            {selectedProject === "__default__" ? "Enable Global Rate Limiting" : "Enable Per-Project Rate Limiting"}
+                                        </span>
                                     </label>
                                 </div>
 
@@ -207,7 +211,7 @@ export default function EmailTemplatesPage() {
                                                 type="number"
                                                 value={rateLimitMax}
                                                 onChange={(e) => setRateLimitMax(parseInt(e.target.value) || 0)}
-                                                className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-white text-sm focus:outline-none focus:ring-1 focus:ring-fuchsia-500/50"
+                                                className={`w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-white text-sm focus:outline-none focus:ring-1 ${selectedProject === "__default__" ? "focus:ring-fuchsia-500/50" : "focus:ring-violet-500/50"}`}
                                             />
                                         </div>
                                         <div className="space-y-1.5">
@@ -216,7 +220,7 @@ export default function EmailTemplatesPage() {
                                                 type="number"
                                                 value={rateLimitDays}
                                                 onChange={(e) => setRateLimitDays(parseInt(e.target.value) || 0)}
-                                                className="w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-white text-sm focus:outline-none focus:ring-1 focus:ring-fuchsia-500/50"
+                                                className={`w-full px-3 py-2 bg-neutral-950 border border-neutral-800 rounded-lg text-white text-sm focus:outline-none focus:ring-1 ${selectedProject === "__default__" ? "focus:ring-fuchsia-500/50" : "focus:ring-violet-500/50"}`}
                                             />
                                         </div>
                                     </div>

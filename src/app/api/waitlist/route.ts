@@ -27,16 +27,19 @@ export async function POST(request: Request) {
             );
         }
 
-        // Fetch global rate limit settings
-        const { data: globalSettings } = await supabase
+        // Fetch project-specific settings or fallback to global
+        const { data: projectSettings } = await supabase
             .from("project_settings")
-            .select("is_rate_limit_enabled, rate_limit_max, rate_limit_days")
-            .eq("project", "__default__")
-            .single();
+            .select("project, is_rate_limit_enabled, rate_limit_max, rate_limit_days")
+            .or(`project.eq.${project},project.eq.__default__`)
+            .order("project", { ascending: false });
 
-        const isRateLimitEnabled = globalSettings?.is_rate_limit_enabled ?? true;
-        const rateLimitMax = globalSettings?.rate_limit_max ?? RATE_LIMIT_MAX;
-        const rateLimitDays = globalSettings?.rate_limit_days ?? RATE_LIMIT_DAYS;
+        const settings = (projectSettings as any[])?.find(s => s.project === project) || 
+                         (projectSettings as any[])?.find(s => s.project === "__default__");
+
+        const isRateLimitEnabled = settings?.is_rate_limit_enabled ?? true;
+        const rateLimitMax = settings?.rate_limit_max ?? RATE_LIMIT_MAX;
+        const rateLimitDays = settings?.rate_limit_days ?? RATE_LIMIT_DAYS;
 
         if (isRateLimitEnabled) {
             // Rate limit check
@@ -47,6 +50,7 @@ export async function POST(request: Request) {
                 .from("waitlist")
                 .select("*", { count: "exact", head: true })
                 .eq("email", email.toLowerCase())
+                .eq("project", project) // Only limit for this specific project
                 .gte("created_at", limitDate.toISOString());
 
             if (countError) {
@@ -61,7 +65,7 @@ export async function POST(request: Request) {
                 return NextResponse.json(
                     {
                         success: false,
-                        message: `Rate limit exceeded. You can only join ${rateLimitMax} times every ${rateLimitDays} days.`,
+                        message: `Rate limit exceeded for this project. You can only join ${rateLimitMax} times every ${rateLimitDays} days.`,
                     },
                     { status: 429 }
                 );
